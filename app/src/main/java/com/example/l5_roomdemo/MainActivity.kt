@@ -40,6 +40,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.l5_roomdemo.ui.theme.L5_RoomDemoTheme
+import kotlin.collections.emptyList
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -88,7 +89,7 @@ fun MainScreen(
     // Для поиска (не LiveData)
     var searchResults = remember { mutableStateOf<List<Product>>(emptyList()) }
 
-    val productsToShow: List<Product> = if (searchName.value.isNotBlank()) {
+    val productsToShow: List<Product> = if (searchResults.value.isNotEmpty()) {
         searchResults.value
     } else {
         allProductsState?.value ?: emptyList()
@@ -144,8 +145,12 @@ fun MainScreen(
                     // Кнопка "SEARCH"
                     Button(
                         onClick = {
-                            productName.value = ""
-                            quantity.value = ""
+                            if (productName.value.isNotBlank()) {
+                                viewModel?.findProduct(productName.value) { result ->
+                                    searchResults.value = result
+                                    searchName.value = productName.value
+                                }
+                            }
                         },
                         modifier = Modifier.weight(1f)
                     ) {
@@ -154,8 +159,11 @@ fun MainScreen(
                     // Кнопка "DELETE"
                     Button(
                         onClick = {
-                            productName.value = ""
-                            quantity.value = ""
+                            if (productName.value.isNotBlank()) {
+                                viewModel?.delete(productName.value)
+                                productName.value = ""
+                                quantity.value = ""
+                            }
                         },
                         modifier = Modifier.weight(1f)
                     ) {
@@ -167,6 +175,7 @@ fun MainScreen(
                         onClick = {
                             productName.value = ""
                             quantity.value = ""
+                            searchResults.value = emptyList()
                         },
                         modifier = Modifier.weight(1f)
                     ) {
@@ -183,7 +192,7 @@ fun MainScreen(
                 modifier = Modifier.padding(16.dp)
             ) {
                 Text(
-                    text = if (searchName.value.isNotBlank()) "Search Results" else "All Products",
+                    text = if (searchResults.value.isNotEmpty()) "Search Results" else "All Products",
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(bottom = 8.dp)
                 )

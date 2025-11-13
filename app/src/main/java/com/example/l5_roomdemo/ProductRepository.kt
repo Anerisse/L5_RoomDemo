@@ -10,8 +10,8 @@ class ProductRepository(private val productDao: ProductDao) {
         productDao.insertProduct(product)
     }
 
-    suspend fun delete(product: Product) {
-        productDao.deleteProduct(product.productName)
+    suspend fun delete(name: String) {
+        productDao.deleteProduct(name)
     }
 
     fun findProduct(name: String): List<Product> {

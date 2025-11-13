@@ -19,6 +19,7 @@ abstract class ProductRoomDatabase: RoomDatabase() {
                         ProductRoomDatabase::class.java,
                         "product_database"
                     ).fallbackToDestructiveMigration()
+                        .allowMainThreadQueries()
                         .build()
                     INSTANCE = instance
                 }

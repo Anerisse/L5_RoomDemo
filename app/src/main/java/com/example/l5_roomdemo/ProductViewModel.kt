@@ -13,12 +13,15 @@ class ProductViewModel(private val repository: ProductRepository) : ViewModel() 
         repository.insert(product)
     }
 
-    fun delete(product: Product) = viewModelScope.launch {
-        repository.delete(product)
+    fun delete(name: String) = viewModelScope.launch {
+        repository.delete(name)
     }
 
-    fun findProduct(name: String): List<Product> {
-        return repository.findProduct(name)
+    fun findProduct(name: String, onResult: (List<Product>) -> Unit) {
+        viewModelScope.launch {
+            val result = repository.findProduct(name)
+            onResult(result)
+        }
     }
 
     fun getNewProductEntry(name: String, quantity: Int): Product {
